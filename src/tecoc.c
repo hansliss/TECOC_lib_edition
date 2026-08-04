@@ -560,6 +560,7 @@ is toggled by the ? command.
 ZPrsCL(), set this to TRUE; otherwise, set it to FALSE.
 *****************************************************************************/
 GLOBAL	BOOLEAN	TraceM = FALSE;		/* trace mode flag */
+GLOBAL	DEFAULT	(*TecocAbortHandler)(DEFAULT tstat) = NULL;
 /*****************************************************************************
 	CrType is the terminal type.  It is used by the ZScrOp function to
 drive the few screen capabilities of TECOC.  See ZScrOp for a list of the
@@ -582,6 +583,7 @@ GLOBAL DEFAULT	KeyPad;			/* value of 9:W */
 /*****************************************************************************
 	S t a r t   H e r e
 *****************************************************************************/
+#ifndef TECOC_NO_MAIN
 int _Cdecl main(argc, argv)		/* _Cdecl defined in ZPORT.H */
 int argc;
 char **argv;
@@ -606,6 +608,7 @@ char **argv;
 		ExeCSt();		/* execute command string */
 	}
 }
+#endif
 /*****************************************************************************
 	The following code is support routines for the imbedded debugging code
 in TECO-C.  If the "DEBUGGING" macro in ZPORT.H is set to "FALSE", then none

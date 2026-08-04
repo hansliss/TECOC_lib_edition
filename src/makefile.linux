@@ -24,6 +24,17 @@
 # doesn't understand.
 
 CC= gcc
+PREFIX ?= /usr/local
+LIBDIR ?= $(PREFIX)/lib
+INCDIR ?= $(PREFIX)/include
+DOCDIR ?= $(PREFIX)/share/doc/libtecoc
+INSTALL ?= install
+SHLIB_MAJOR ?= 0
+SHLIB_MINOR ?= 0
+SHLIB_PATCH ?= 0
+SHLIB_BASENAME = libtecoc.so
+SHLIB_SONAME = $(SHLIB_BASENAME).$(SHLIB_MAJOR)
+SHLIB_REALNAME = $(SHLIB_SONAME).$(SHLIB_MINOR).$(SHLIB_PATCH)
 
 # Uncomment the following line for non-video teco
 #CFLAGS= ${OSVERS} ${DEBG} ${CCHEK} -O  -DLINUX
@@ -34,6 +45,10 @@ TERMOBJS = -lncurses
 
 
 COMPILE.c = $(CC) $(CFLAGS) $(CPPFLAGS) -c -g
+LIBCFLAGS= ${OSVERS} ${DEBG} ${CCHEK} -O -DLINUX
+LIBCOMPILE.c = $(CC) $(LIBCFLAGS) $(CPPFLAGS) -c -g
+SHLIBCFLAGS= ${OSVERS} ${DEBG} ${CCHEK} -O -DLINUX -fPIC
+SHLIBCOMPILE.c = $(CC) $(SHLIBCFLAGS) $(CPPFLAGS) -c -g
 
 #############################################################################
 
@@ -55,11 +70,57 @@ CFILES=	baksrc.c bldstr.c clenup.c cmatch.c docjr.c doeves.c doflag.c \
 	tabort.c typbuf.c typest.c uminus.c wrpage.c zfrsrc.c zlinux.c
 
 OBJECTS= $(CFILES:.c=.o)
+LIBOBJECTS= $(filter-out zlinux.lo,$(CFILES:.c=.lo)) tecoc.lo libtecoc.lo zlibtc.lo
+SHLIBOBJECTS= $(filter-out zlinux.po,$(CFILES:.c=.po)) tecoc.po libtecoc.po zlibtc.po
 
 tecoc: tecoc.o ${OBJECTS}
 	${LINK.c} -s -o $@ tecoc.o ${OBJECTS} ${TERMOBJS}
 
+libtecoc.a: ${LIBOBJECTS}
+	ar rcs $@ ${LIBOBJECTS}
+
+libtecoc.so: $(SHLIB_REALNAME)
+	ln -sf $(SHLIB_REALNAME) $@
+
+$(SHLIB_SONAME): $(SHLIB_REALNAME)
+	ln -sf $(SHLIB_REALNAME) $@
+
+$(SHLIB_REALNAME): ${SHLIBOBJECTS}
+	${CC} -shared -Wl,-soname,$(SHLIB_SONAME) -o $@ ${SHLIBOBJECTS}
+
+testlibtecoc: testlibtecoc.o libtecoc.a
+	${CC} -g -o $@ testlibtecoc.o libtecoc.a
+
+testlibtecoc-regress: testlibtecoc_regress.o libtecoc.a
+	${CC} -g -o $@ testlibtecoc_regress.o libtecoc.a
+
+testlibtecoc_regress: testlibtecoc-regress
+
 tecoc.o: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
+
+tecoc.lo: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
+	${LIBCOMPILE.c} -DTECOC_NO_MAIN -o $@ tecoc.c
+
+libtecoc.lo: libtecoc.c libtecoc.h zport.h tecoc.h defext.h
+	${LIBCOMPILE.c} -o $@ libtecoc.c
+
+zlibtc.lo: zlibtc.c zport.h tecoc.h defext.h dchars.h
+	${LIBCOMPILE.c} -o $@ zlibtc.c
+
+%.lo: %.c
+	${LIBCOMPILE.c} -o $@ $<
+
+tecoc.po: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
+	${SHLIBCOMPILE.c} -DTECOC_NO_MAIN -o $@ tecoc.c
+
+libtecoc.po: libtecoc.c libtecoc.h zport.h tecoc.h defext.h
+	${SHLIBCOMPILE.c} -o $@ libtecoc.c
+
+zlibtc.po: zlibtc.c zport.h tecoc.h defext.h dchars.h
+	${SHLIBCOMPILE.c} -o $@ zlibtc.c
+
+%.po: %.c
+	${SHLIBCOMPILE.c} -o $@ $<
 
 clpars.h: genclp clpars.tec
 	./genclp
@@ -69,11 +130,36 @@ genclp: genclp.o
 
 genclp.o: genclp.c
 
+testlibtecoc.o: testlibtecoc.c libtecoc.h
+
+testlibtecoc_regress.o: testlibtecoc_regress.c libtecoc.h deferr.h
+
+install-libtecoc: libtecoc.a $(SHLIB_REALNAME) $(SHLIB_SONAME) libtecoc.so libtecoc.h LIBTECOC.md
+	$(INSTALL) -d $(DESTDIR)$(LIBDIR)
+	$(INSTALL) -d $(DESTDIR)$(INCDIR)
+	$(INSTALL) -d $(DESTDIR)$(DOCDIR)
+	$(INSTALL) -m 644 libtecoc.a $(DESTDIR)$(LIBDIR)/libtecoc.a
+	$(INSTALL) -m 755 $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/$(SHLIB_REALNAME)
+	ln -sf $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/$(SHLIB_SONAME)
+	ln -sf $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/libtecoc.so
+	$(INSTALL) -m 644 libtecoc.h $(DESTDIR)$(INCDIR)/libtecoc.h
+	$(INSTALL) -m 644 LIBTECOC.md $(DESTDIR)$(DOCDIR)/LIBTECOC.md
+
+uninstall-libtecoc:
+	rm -f $(DESTDIR)$(LIBDIR)/libtecoc.a
+	rm -f $(DESTDIR)$(LIBDIR)/$(SHLIB_REALNAME)
+	rm -f $(DESTDIR)$(LIBDIR)/$(SHLIB_SONAME)
+	rm -f $(DESTDIR)$(LIBDIR)/libtecoc.so
+	rm -f $(DESTDIR)$(INCDIR)/libtecoc.h
+	rm -f $(DESTDIR)$(DOCDIR)/LIBTECOC.md
+
 clean:
 	@for i in makedep? ${OBJECTS} ; do \
 		if [ -f $$i ] ; then rm $$i ; fi ; \
 	done
-	rm -f tecoc tecoc.o core genclp.o genclp clpars.h *.tmp *~ *.bak
+	rm -f tecoc tecoc.o core genclp.o genclp clpars.h *.tmp *~ *.bak \
+		*.lo *.po libtecoc.a libtecoc.so libtecoc.so.* testlibtecoc testlibtecoc-regress \
+		testlibtecoc.o testlibtecoc-regress.o
 
 tags:
 	etags *.c *.h

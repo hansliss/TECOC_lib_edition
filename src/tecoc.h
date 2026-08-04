@@ -503,6 +503,7 @@ VVOID	ZTrmnl(void);		/* open terminal input and output */
 VVOID	ZVrbos(			/* display verbose form of an error message */
 	WORD ErrNum,		/* error number (see DEFERR.h) */
 	char *ErMnem);		/* error mnemonic */
+extern DEFAULT	(*TecocAbortHandler)(DEFAULT tstat);
 DEFAULT	ZWrBfr(			/* write a buffer */
 	DEFAULT	OfIndx,		/* index into OFiles array */
 	charptr BfrBeg,		/* address of output buffer beginning */
@@ -681,6 +682,7 @@ DEFAULT	ZSetTT();	/* set a terminal parameter */
 DEFAULT	ZSWild();	/* search for next wildcard filename */
 VVOID	ZTrmnl();	/* open terminal input and output */
 VVOID	ZVrbos();	/* display verbose form of an error message */
+extern DEFAULT	(*TecocAbortHandler)();
 DEFAULT	ZWrBfr();	/* write line to file */
 #endif
 #if CURSES

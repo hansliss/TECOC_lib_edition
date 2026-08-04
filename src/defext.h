@@ -74,6 +74,7 @@ EXTERN	WORD	SMFlag;		/* search mode flag */
 EXTERN	WORD	SrcTyp;		/* type of search (E_SEARCH, N_SEARCH, etc) */
 EXTERN	charptr	SStPtr;		/* pointer into search string */
 EXTERN	BOOLEAN	TraceM;		/* trace mode flag */
+EXTERN	DEFAULT	(*TecocAbortHandler)(DEFAULT tstat);
 #if VIDEO
 EXTERN DEFAULT	HldFlg;		/* value of 5:W (hold mode flag) */
 EXTERN DEFAULT	HtSize;		/* value of 1:W (screen width) */
