@@ -1,3 +1,9 @@
+This version adds a library, libtecoc, that can be used to embed TECO processing
+in your own code. This was of course forked from
+
+https://github.com/blakemcbride/TECOC
+
+Hans@Liss.pp.se
 
 TECOC - TECO Editor
 ===================
