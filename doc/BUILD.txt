@@ -75,26 +75,6 @@ would be written in a .tes file allowing comments and space.  Later
 the squeeze function can be used to convert a .tes file into a .tec
 file.
 
-libtecoc buildiing and testing
+LIBTECOC
 
-Build the library and test programs with
-make -f makefile.linux libtecoc.so testlibtecoc testlibtecoc-regress
-
-Install with
-make -f makefile.linux install-libtecoc
-
-This installs the shared library, header file, a doc file under
-/usr/local/share/doc/libtecoc, and manual pages for
-tecoc_execute
-tecoc_execute_ex
-tecoc_last_output
-tecoc_escapify
-tecoc_deescapify
-
-In the libtecoc-shared-test directory, you will find a small demo program
-that can be built with cmake:
-cmake -S . -B build
-cmake --build build
-
-It works similarly to the 'testlibtecoc' program in src/, but is meant to
-demonstrate linking against the shared library, once it is installed.
+See src/LIBTECOC.md and the manpages for full documentation.

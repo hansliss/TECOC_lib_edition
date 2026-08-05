@@ -1,5 +1,6 @@
 libtecoc
 ========
+_Note: This is Linux-specific for now._
 
 `libtecoc` exposes the TECOC core as a library. It currently has two APIs:
 
