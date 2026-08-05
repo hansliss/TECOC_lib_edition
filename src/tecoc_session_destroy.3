@@ -1,0 +1,29 @@
+.TH TECOC_SESSION_DESTROY 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_session_destroy \- destroy a libtecoc session
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "void tecoc_session_destroy(struct tecoc_session *" session ");"
+.fi
+.SH DESCRIPTION
+.B tecoc_session_destroy()
+closes session-owned files, frees TECO buffers, and releases the session
+object created by
+.BR tecoc_session_create (3).
+.PP
+If
+.I session
+is NULL, the call has no effect.
+.PP
+Destroying a session while output files are still open uses TECOC's abort
+cleanup path, not the normal close-and-keep-editing path.
+Callers that need pending output committed should close the TECO output
+stream first, for example with
+.B EF
+or
+.BR EC .
+.SH SEE ALSO
+.BR tecoc_session_create (3),
+.BR tecoc_session_execute (3)

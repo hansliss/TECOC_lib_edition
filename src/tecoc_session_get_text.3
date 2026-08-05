@@ -1,0 +1,54 @@
+.TH TECOC_SESSION_GET_TEXT 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_session_get_text \- copy the current session text buffer out
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "int tecoc_session_get_text(struct tecoc_session *" session ,
+.BI "    char *" buf ", int " buflen ", int *" text_length );
+.fi
+.SH DESCRIPTION
+.B tecoc_session_get_text()
+copies the current text buffer of
+.I session
+into
+.IR buf ,
+NUL-terminating the result when
+.I buflen
+is greater than 0.
+.PP
+If
+.I text_length
+is non-NULL, the full current text length is returned there even when
+.I buf
+is too small.
+.SH ARGUMENTS
+.TP
+.I session
+Session created by
+.BR tecoc_session_create (3).
+.TP
+.I buf
+Destination buffer, or NULL when only
+.I text_length
+is needed and
+.I buflen
+is 0.
+.TP
+.I buflen
+Size of
+.IR buf .
+.TP
+.I text_length
+Optional location for the full current text length.
+.SH RETURN VALUE
+Returns
+.BR TECOC_STATUS_OK ,
+.BR TECOC_STATUS_BUFFER_TOO_SMALL ,
+or
+.BR TECOC_STATUS_BAD_ARGUMENT .
+.SH SEE ALSO
+.BR tecoc_session_create (3),
+.BR tecoc_session_set_text (3),
+.BR tecoc_session_execute (3)

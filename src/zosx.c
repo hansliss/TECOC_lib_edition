@@ -143,6 +143,27 @@ static VVOID ZErMsg()
 	if (errno < sys_nerr)
 		ErrStr(ERR_SYS, sys_errlist[errno]);
 }
+
+static int tecoc_mkstemp_path(pathbuf, pathbuflen, dirname, prefix)
+char *pathbuf;
+size_t pathbuflen;
+char *dirname;
+char *prefix;
+{
+	int fd;
+	int need_slash;
+
+	need_slash = (dirname[0] != '\0') &&
+		(dirname[strlen(dirname) - 1] != '/');
+	if (snprintf(pathbuf, pathbuflen, "%s%s%sXXXXXX",
+		     dirname, need_slash ? "/" : "", prefix) >=
+	    (int)pathbuflen) {
+		errno = ENAMETOOLONG;
+		return -1;
+	}
+	fd = mkstemp(pathbuf);
+	return fd;
+}
 /*****************************************************************************
 	ZAlloc()
 	This function allocates memory.  The single argument is the number of
@@ -1074,8 +1095,8 @@ DEFAULT	OfIndx;				/* output file indicator */
 BOOLEAN RepErr;				/* report errors? */
 BOOLEAN Backup;				/* TAA Added */
 {
-	char *tfname;
 	struct stat *bufstat = NULL;
+	int temp_fd = -1;
 	int tmpflag = 0;
 #if DEBUGGING
 	static char *DbgFNm = "ZOpOut";
@@ -1107,10 +1128,15 @@ BOOLEAN Backup;				/* TAA Added */
 						   directory */
 			*dirname='.'; *(dirname+1)='\0';
 		}
-		tfname = tempnam(dirname,"tecoc");
-		(void)strcpy(OFiles[OfIndx].OFNam, tfname);
-		free(tfname);
+		temp_fd = tecoc_mkstemp_path(OFiles[OfIndx].OFNam,
+			sizeof(OFiles[OfIndx].OFNam), dirname, "tecoc");
 		free(dirname);
+		if (temp_fd < 0) {
+			free(bufstat);
+			ZErMsg();
+			DBGFEX(2,DbgFNm,"FAILURE");
+			return FAILURE;
+		}
 		(void)strcpy(OFiles[OfIndx].OTNam, FBfBeg);
 #if DEBUGGING
 		sprintf(DbgSBf,	"file %s already exists\r\n", FBfBeg);
@@ -1124,7 +1150,14 @@ BOOLEAN Backup;				/* TAA Added */
 	sprintf(DbgSBf,	"creating file %s\r\n",	OFiles[OfIndx].OFNam);
 	DbgFMs(2,DbgFNm,DbgSBf);
 #endif
-	OFiles[OfIndx].OStrem = fopen(OFiles[OfIndx].OFNam, "w");
+	if (temp_fd >= 0) {
+		OFiles[OfIndx].OStrem = fdopen(temp_fd, "w");
+		if (OFiles[OfIndx].OStrem == NULL) {
+			close(temp_fd);
+		}
+	} else {
+		OFiles[OfIndx].OStrem = fopen(OFiles[OfIndx].OFNam, "w");
+	}
 	if (OFiles[OfIndx].OStrem == NULL) {
 		if (RepErr)
 			ZErMsg();

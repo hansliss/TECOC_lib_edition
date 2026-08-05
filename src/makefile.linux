@@ -37,7 +37,9 @@ SHLIB_BASENAME = libtecoc.so
 SHLIB_SONAME = $(SHLIB_BASENAME).$(SHLIB_MAJOR)
 SHLIB_REALNAME = $(SHLIB_SONAME).$(SHLIB_MINOR).$(SHLIB_PATCH)
 MANPAGES = tecoc_execute.3 tecoc_execute_ex.3 tecoc_last_output.3 \
-	tecoc_escapify.3 tecoc_deescapify.3
+	tecoc_escapify.3 tecoc_deescapify.3 tecoc_session_create.3 \
+	tecoc_session_destroy.3 tecoc_session_execute.3 \
+	tecoc_session_set_text.3 tecoc_session_get_text.3
 
 # Uncomment the following line for non-video teco
 #CFLAGS= ${OSVERS} ${DEBG} ${CCHEK} -O  -DLINUX
@@ -99,15 +101,25 @@ testlibtecoc-regress: testlibtecoc_regress.o libtecoc.a
 
 testlibtecoc_regress: testlibtecoc-regress
 
+testlibtecoc-session: testlibtecoc_session.o libtecoc.a
+	${CC} -g -o $@ testlibtecoc_session.o libtecoc.a
+
+testlibtecoc_session: testlibtecoc-session
+
+testlibtecoc-session-regress: testlibtecoc_session_regress.o libtecoc.a
+	${CC} -g -o $@ testlibtecoc_session_regress.o libtecoc.a
+
+testlibtecoc_session_regress: testlibtecoc-session-regress
+
 tecoc.o: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
 
 tecoc.lo: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
 	${LIBCOMPILE.c} -DTECOC_NO_MAIN -o $@ tecoc.c
 
-libtecoc.lo: libtecoc.c libtecoc.h zport.h tecoc.h defext.h
+libtecoc.lo: libtecoc.c libtecoc.h libtecoc_int.h zport.h tecoc.h defext.h
 	${LIBCOMPILE.c} -o $@ libtecoc.c
 
-zlibtc.lo: zlibtc.c zport.h tecoc.h defext.h dchars.h
+zlibtc.lo: zlibtc.c libtecoc_int.h zport.h tecoc.h defext.h dchars.h
 	${LIBCOMPILE.c} -o $@ zlibtc.c
 
 %.lo: %.c
@@ -116,10 +128,10 @@ zlibtc.lo: zlibtc.c zport.h tecoc.h defext.h dchars.h
 tecoc.po: tecoc.c zport.h tecoc.h deferr.h dchars.h chmacs.h
 	${SHLIBCOMPILE.c} -DTECOC_NO_MAIN -o $@ tecoc.c
 
-libtecoc.po: libtecoc.c libtecoc.h zport.h tecoc.h defext.h
+libtecoc.po: libtecoc.c libtecoc.h libtecoc_int.h zport.h tecoc.h defext.h
 	${SHLIBCOMPILE.c} -o $@ libtecoc.c
 
-zlibtc.po: zlibtc.c zport.h tecoc.h defext.h dchars.h
+zlibtc.po: zlibtc.c libtecoc_int.h zport.h tecoc.h defext.h dchars.h
 	${SHLIBCOMPILE.c} -o $@ zlibtc.c
 
 %.po: %.c
@@ -133,9 +145,16 @@ genclp: genclp.o
 
 genclp.o: genclp.c
 
+libtecoc: libtecoc.a libtecoc.so
+	@:
+
 testlibtecoc.o: testlibtecoc.c libtecoc.h
 
 testlibtecoc_regress.o: testlibtecoc_regress.c libtecoc.h deferr.h
+
+testlibtecoc_session.o: testlibtecoc_session.c libtecoc.h
+
+testlibtecoc_session_regress.o: testlibtecoc_session_regress.c libtecoc.h
 
 install-libtecoc: libtecoc.a $(SHLIB_REALNAME) $(SHLIB_SONAME) libtecoc.so libtecoc.h LIBTECOC.md $(MANPAGES)
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR)
@@ -165,7 +184,9 @@ clean:
 	done
 	rm -f tecoc tecoc.o core genclp.o genclp clpars.h *.tmp *~ *.bak \
 		*.lo *.po libtecoc.a libtecoc.so libtecoc.so.* testlibtecoc testlibtecoc-regress \
-		testlibtecoc.o testlibtecoc-regress.o
+		testlibtecoc-session testlibtecoc-session-regress \
+		testlibtecoc.o testlibtecoc-regress.o testlibtecoc_session.o \
+		testlibtecoc_session_regress.o
 
 tags:
 	etags *.c *.h

@@ -19,7 +19,9 @@ This function is mainly useful when
 .B tecoc_execute()
 is used instead of
 .BR tecoc_execute_ex() ,
-which can capture output into a caller-supplied buffer.
+or when
+.BR tecoc_session_execute (3)
+is used without a caller-supplied output buffer.
 .SH RETURN VALUE
 Returns a pointer to an internal NUL-terminated string.
 .SH SEE ALSO

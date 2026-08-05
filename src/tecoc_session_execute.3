@@ -1,0 +1,83 @@
+.TH TECOC_SESSION_EXECUTE 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_session_execute \- execute TECO against a persistent libtecoc session
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "int tecoc_session_execute(struct tecoc_session *" session ,
+.BI "    const char *" program ", int " program_len ,
+.BI "    char *" outbuf ", int " outbuflen ,
+.BI "    struct tecoc_result *" result );
+.fi
+.SH DESCRIPTION
+.B tecoc_session_execute()
+executes
+.I program
+within
+.IR session .
+Unlike
+.BR tecoc_execute_ex (3),
+the edited text is kept inside the session object rather than copied through
+a caller-owned text buffer for each call.
+.PP
+The TECO program must contain literal ESC characters where required by TECO
+syntax, such as the terminating ESC in
+.BR ERfile ESC
+or
+.BR Itext ESC .
+.PP
+The session preserves TECO state across calls.
+That includes the current text buffer, dot position, q-register contents,
+current file streams, and related flags.
+.PP
+If
+.I outbuf
+is non-NULL, terminal and error output produced by TECO is copied there and
+NUL-terminated.
+.PP
+This entry point enables TECO file operations for the session.
+Commands such as
+.BR ER ,
+.BR EW ,
+.BR Y ,
+.BR PW ,
+.BR EF ,
+.BR EC ,
+and related file-editing commands can therefore work across multiple calls.
+.SH ARGUMENTS
+.TP
+.I session
+Session created by
+.BR tecoc_session_create (3).
+.TP
+.I program
+TECO program text.
+.TP
+.I program_len
+Length of
+.I program
+in bytes.
+.TP
+.I outbuf
+Optional output capture buffer.
+.TP
+.I outbuflen
+Size of
+.IR outbuf .
+.TP
+.I result
+Optional result structure.
+.SH RETURN VALUE
+Returns one of the
+.B TECOC_STATUS_*
+codes described in
+.BR tecoc_execute (3).
+For this call,
+.B TECOC_STATUS_BUFFER_TOO_SMALL
+is not used because the text remains in the session object.
+.SH SEE ALSO
+.BR tecoc_session_create (3),
+.BR tecoc_session_get_text (3),
+.BR tecoc_session_set_text (3),
+.BR tecoc_execute_ex (3)

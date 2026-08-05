@@ -1,0 +1,50 @@
+.TH TECOC_SESSION_SET_TEXT 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_session_set_text \- replace the current session text buffer
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "int tecoc_session_set_text(struct tecoc_session *" session ,
+.BI "    const char *" text ", int " text_len );
+.fi
+.SH DESCRIPTION
+.B tecoc_session_set_text()
+replaces the current edit buffer contents of
+.IR session
+with the
+.I text_len
+bytes supplied in
+.IR text .
+.PP
+The new session dot is at the beginning of the supplied text.
+.PP
+This call changes only the text buffer and related transient search state.
+Other preserved session state, such as q-register contents and current open
+files, is left intact.
+.SH ARGUMENTS
+.TP
+.I session
+Session created by
+.BR tecoc_session_create (3).
+.TP
+.I text
+Replacement text buffer.
+May be NULL only when
+.I text_len
+is 0.
+.TP
+.I text_len
+Length of
+.I text
+in bytes.
+.SH RETURN VALUE
+Returns
+.BR TECOC_STATUS_OK ,
+.BR TECOC_STATUS_ERROR ,
+or
+.BR TECOC_STATUS_BAD_ARGUMENT .
+.SH SEE ALSO
+.BR tecoc_session_create (3),
+.BR tecoc_session_get_text (3),
+.BR tecoc_session_execute (3)

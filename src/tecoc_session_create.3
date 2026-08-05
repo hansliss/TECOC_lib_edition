@@ -1,0 +1,31 @@
+.TH TECOC_SESSION_CREATE 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_session_create \- create a stateful libtecoc session
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "struct tecoc_session *tecoc_session_create(void);"
+.fi
+.SH DESCRIPTION
+.B tecoc_session_create()
+allocates and initializes a TECO session object.
+Unlike
+.BR tecoc_execute (3)
+and
+.BR tecoc_execute_ex (3),
+the returned session preserves TECO state across multiple execution calls.
+.PP
+That preserved state includes the edit buffer, dot position, q-registers,
+current input and output streams, and related editor flags.
+.PP
+The new session starts with an empty edit buffer.
+Use
+.BR tecoc_session_set_text (3)
+to supply initial text.
+.SH RETURN VALUE
+Returns a new session pointer on success, or NULL on failure.
+.SH SEE ALSO
+.BR tecoc_session_destroy (3),
+.BR tecoc_session_execute (3),
+.BR tecoc_session_set_text (3)

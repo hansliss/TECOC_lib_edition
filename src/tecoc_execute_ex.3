@@ -25,6 +25,13 @@ syntax.
 The text in
 .I txtbuf
 is edited in place.
+.PP
+This is the
+.B stateless
+API.
+All TECO state is discarded when the call returns.
+File-related TECO commands are therefore not available through this entry
+point.
 If
 .I outbuf
 is non-NULL, terminal and error output produced by TECO is copied there and
@@ -67,4 +74,5 @@ codes described in
 .BR tecoc_execute (3).
 .SH SEE ALSO
 .BR tecoc_execute (3),
+.BR tecoc_session_execute (3),
 .BR tecoc_last_output (3)
