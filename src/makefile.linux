@@ -28,6 +28,7 @@ PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
 INCDIR ?= $(PREFIX)/include
 DOCDIR ?= $(PREFIX)/share/doc/libtecoc
+MANDIR ?= $(PREFIX)/share/man/man3
 INSTALL ?= install
 SHLIB_MAJOR ?= 0
 SHLIB_MINOR ?= 0
@@ -35,6 +36,8 @@ SHLIB_PATCH ?= 0
 SHLIB_BASENAME = libtecoc.so
 SHLIB_SONAME = $(SHLIB_BASENAME).$(SHLIB_MAJOR)
 SHLIB_REALNAME = $(SHLIB_SONAME).$(SHLIB_MINOR).$(SHLIB_PATCH)
+MANPAGES = tecoc_execute.3 tecoc_execute_ex.3 tecoc_last_output.3 \
+	tecoc_escapify.3 tecoc_deescapify.3
 
 # Uncomment the following line for non-video teco
 #CFLAGS= ${OSVERS} ${DEBG} ${CCHEK} -O  -DLINUX
@@ -134,16 +137,18 @@ testlibtecoc.o: testlibtecoc.c libtecoc.h
 
 testlibtecoc_regress.o: testlibtecoc_regress.c libtecoc.h deferr.h
 
-install-libtecoc: libtecoc.a $(SHLIB_REALNAME) $(SHLIB_SONAME) libtecoc.so libtecoc.h LIBTECOC.md
+install-libtecoc: libtecoc.a $(SHLIB_REALNAME) $(SHLIB_SONAME) libtecoc.so libtecoc.h LIBTECOC.md $(MANPAGES)
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR)
 	$(INSTALL) -d $(DESTDIR)$(INCDIR)
 	$(INSTALL) -d $(DESTDIR)$(DOCDIR)
+	$(INSTALL) -d $(DESTDIR)$(MANDIR)
 	$(INSTALL) -m 644 libtecoc.a $(DESTDIR)$(LIBDIR)/libtecoc.a
 	$(INSTALL) -m 755 $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/$(SHLIB_REALNAME)
 	ln -sf $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/$(SHLIB_SONAME)
 	ln -sf $(SHLIB_REALNAME) $(DESTDIR)$(LIBDIR)/libtecoc.so
 	$(INSTALL) -m 644 libtecoc.h $(DESTDIR)$(INCDIR)/libtecoc.h
 	$(INSTALL) -m 644 LIBTECOC.md $(DESTDIR)$(DOCDIR)/LIBTECOC.md
+	$(INSTALL) -m 644 $(MANPAGES) $(DESTDIR)$(MANDIR)
 
 uninstall-libtecoc:
 	rm -f $(DESTDIR)$(LIBDIR)/libtecoc.a
@@ -152,6 +157,7 @@ uninstall-libtecoc:
 	rm -f $(DESTDIR)$(LIBDIR)/libtecoc.so
 	rm -f $(DESTDIR)$(INCDIR)/libtecoc.h
 	rm -f $(DESTDIR)$(DOCDIR)/LIBTECOC.md
+	rm -f $(foreach page,$(MANPAGES),$(DESTDIR)$(MANDIR)/$(page))
 
 clean:
 	@for i in makedep? ${OBJECTS} ; do \

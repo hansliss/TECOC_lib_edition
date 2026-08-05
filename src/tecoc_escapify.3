@@ -1,0 +1,37 @@
+.TH TECOC_ESCAPIFY 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_escapify \- replace every dollar sign in a buffer with ESC
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "void tecoc_escapify(char *" buf ", int " buflen );
+.fi
+.SH DESCRIPTION
+.B tecoc_escapify()
+scans
+.I buf
+until the first NUL byte or until
+.I buflen
+bytes have been examined.
+Every dollar sign character
+.RB ( $ )
+is replaced with an ESC character.
+.PP
+This is intended as a convenience for callers that want to write TECO program
+text using dollar signs as visible ESC markers.
+.PP
+It replaces
+.B every
+dollar sign in the scanned part of the buffer.
+It does not attempt to recognize TECO syntax, strings, or quoting.
+.SH ARGUMENTS
+.TP
+.I buf
+Buffer to modify in place.
+.TP
+.I buflen
+Maximum number of bytes to scan.
+.SH SEE ALSO
+.BR tecoc_deescapify (3),
+.BR tecoc_execute (3)

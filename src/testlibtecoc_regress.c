@@ -273,12 +273,32 @@ int main(void)
 			"abcd"
 		}
 	};
+	char escape_buf[32];
 	int i;
 	int failures;
 
 	failures = 0;
 	for (i = 0; i < (int)(sizeof(cases) / sizeof(cases[0])); ++i) {
 		failures += run_case(&cases[i]);
+	}
+
+	strcpy(escape_buf, "A$B$$C");
+	tecoc_escapify(escape_buf, sizeof(escape_buf));
+	if ((escape_buf[0] != 'A') || (escape_buf[1] != '\033') ||
+	    (escape_buf[2] != 'B') || (escape_buf[3] != '\033') ||
+	    (escape_buf[4] != '\033') || (escape_buf[5] != 'C')) {
+		printf("FAIL %-24s buffer=\"%s\"\n", "escapify", escape_buf);
+		failures++;
+	} else {
+		printf("PASS %-24s\n", "escapify");
+	}
+
+	tecoc_deescapify(escape_buf, sizeof(escape_buf));
+	if (strcmp(escape_buf, "A$B$$C") != 0) {
+		printf("FAIL %-24s buffer=\"%s\"\n", "deescapify", escape_buf);
+		failures++;
+	} else {
+		printf("PASS %-24s\n", "deescapify");
 	}
 
 	if (failures != 0) {

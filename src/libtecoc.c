@@ -340,3 +340,41 @@ const char *tecoc_last_output(void)
 {
 	return TecocOutput;
 }
+
+void tecoc_escapify(buf, buflen)
+char *buf;
+int buflen;
+{
+	int i;
+
+	if ((buf == NULL) || (buflen <= 0)) {
+		return;
+	}
+	for (i = 0; i < buflen; ++i) {
+		if (buf[i] == '\0') {
+			return;
+		}
+		if (buf[i] == '$') {
+			buf[i] = '\033';
+		}
+	}
+}
+
+void tecoc_deescapify(buf, buflen)
+char *buf;
+int buflen;
+{
+	int i;
+
+	if ((buf == NULL) || (buflen <= 0)) {
+		return;
+	}
+	for (i = 0; i < buflen; ++i) {
+		if (buf[i] == '\0') {
+			return;
+		}
+		if (buf[i] == '\033') {
+			buf[i] = '$';
+		}
+	}
+}

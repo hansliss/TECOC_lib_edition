@@ -26,5 +26,7 @@ int tecoc_execute_ex(
 	int outbuflen,
 	struct tecoc_result *result);
 const char *tecoc_last_output(void);
+void tecoc_escapify(char *buf, int buflen);
+void tecoc_deescapify(char *buf, int buflen);
 
 #endif

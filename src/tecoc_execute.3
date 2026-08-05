@@ -1,0 +1,59 @@
+.TH TECOC_EXECUTE 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_execute \- execute a TECO program against an in-memory text buffer
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "int tecoc_execute(const char *" program ", char *" txtbuf ", int " buflen );
+.fi
+.SH DESCRIPTION
+.B tecoc_execute()
+executes the TECO program in
+.IR program
+against the text stored in
+.IR txtbuf .
+The text buffer is modified in place.
+.PP
+The TECO program must use literal ESC characters where TECO syntax requires
+them, such as the terminating ESC in
+.BR Itext ESC .
+.PP
+On input,
+.I txtbuf
+must contain a NUL-terminated string within
+.IR buflen .
+On return, it contains the edited text, also NUL-terminated.
+.PP
+Initial dot is at the beginning of the supplied text.
+.SH ARGUMENTS
+.TP
+.I program
+NUL-terminated TECO program text.
+.TP
+.I txtbuf
+Input and output text buffer.
+.TP
+.I buflen
+Size of
+.IR txtbuf ,
+including space for the terminating NUL byte.
+.SH RETURN VALUE
+Returns one of:
+.TP
+.B TECOC_STATUS_OK
+Success.
+.TP
+.B TECOC_STATUS_ERROR
+Execution failed.
+.TP
+.B TECOC_STATUS_BUFFER_TOO_SMALL
+The edited text was truncated to fit
+.IR txtbuf .
+.TP
+.B TECOC_STATUS_BAD_ARGUMENT
+Invalid argument.
+.SH SEE ALSO
+.BR tecoc_execute_ex (3),
+.BR tecoc_last_output (3),
+.BR tecoc_escapify (3)

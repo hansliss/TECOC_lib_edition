@@ -1,0 +1,27 @@
+.TH TECOC_LAST_OUTPUT 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_last_output \- return the last captured libtecoc output buffer
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "const char *tecoc_last_output(void);"
+.fi
+.SH DESCRIPTION
+.B tecoc_last_output()
+returns a pointer to libtecoc's internal copy of the most recent terminal or
+error output produced by a library execution call.
+.PP
+The returned pointer becomes stale on the next call into libtecoc.
+The buffer is owned by the library and must not be modified or freed.
+.PP
+This function is mainly useful when
+.B tecoc_execute()
+is used instead of
+.BR tecoc_execute_ex() ,
+which can capture output into a caller-supplied buffer.
+.SH RETURN VALUE
+Returns a pointer to an internal NUL-terminated string.
+.SH SEE ALSO
+.BR tecoc_execute (3),
+.BR tecoc_execute_ex (3)

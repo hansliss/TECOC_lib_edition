@@ -1,0 +1,70 @@
+.TH TECOC_EXECUTE_EX 3 "August 2026" "libtecoc" "Library Functions Manual"
+.SH NAME
+tecoc_execute_ex \- execute a TECO program with structured diagnostics
+.SH SYNOPSIS
+.nf
+.B #include <libtecoc.h>
+.PP
+.BI "int tecoc_execute_ex(const char *" program ", int " program_len ,
+.BI "    char *" txtbuf ", int " buflen ,
+.BI "    char *" outbuf ", int " outbuflen ,
+.BI "    struct tecoc_result *" result );
+.fi
+.SH DESCRIPTION
+.B tecoc_execute_ex()
+is the preferred libtecoc entry point.
+It executes the TECO program in
+.I program
+using
+.I program_len
+bytes, so the program text does not need to be NUL-terminated.
+.PP
+The program text must contain literal ESC characters where required by TECO
+syntax.
+.PP
+The text in
+.I txtbuf
+is edited in place.
+If
+.I outbuf
+is non-NULL, terminal and error output produced by TECO is copied there and
+NUL-terminated.
+.PP
+If
+.I result
+is non-NULL, it is filled with final status, TECO error code, output length,
+and truncation information.
+.SH ARGUMENTS
+.TP
+.I program
+TECO program text.
+.TP
+.I program_len
+Length of
+.I program
+in bytes.
+.TP
+.I txtbuf
+Input and output text buffer.
+.TP
+.I buflen
+Size of
+.IR txtbuf .
+.TP
+.I outbuf
+Optional output capture buffer.
+.TP
+.I outbuflen
+Size of
+.IR outbuf .
+.TP
+.I result
+Optional result structure.
+.SH RETURN VALUE
+Returns one of the
+.B TECOC_STATUS_*
+codes described in
+.BR tecoc_execute (3).
+.SH SEE ALSO
+.BR tecoc_execute (3),
+.BR tecoc_last_output (3)

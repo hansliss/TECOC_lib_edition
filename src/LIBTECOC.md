@@ -83,6 +83,9 @@ int tecoc_execute_ex(
     char *outbuf,
     int outbuflen,
     struct tecoc_result *result);
+
+void tecoc_escapify(char *buf, int buflen);
+void tecoc_deescapify(char *buf, int buflen);
 ```
 
 `tecoc_execute()` is a compatibility wrapper that assumes `program` is
@@ -125,6 +128,17 @@ Diagnostics
 
 If `outbuf` is supplied, TECO terminal and error output is copied there and
 NUL-terminated.
+
+Escape helpers
+--------------
+
+- `tecoc_escapify()` replaces every dollar sign in the scanned part of a
+  buffer with ESC.
+- `tecoc_deescapify()` replaces every ESC in the scanned part of a buffer
+  with a dollar sign.
+- Both functions stop at the first NUL byte or after `buflen` bytes.
+- `tecoc_escapify()` is purely mechanical and will replace every dollar sign,
+  not only those that are intended as TECO terminators.
 
 Unsupported behavior
 --------------------
